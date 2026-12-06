@@ -99,18 +99,5 @@ module.exports = {
     },
   },
 
-  plugins: [
-    (() => {
-      try {
-        return require('typed-schema-orchestrator')({
-        });
-      } catch (err) {
-        console.warn(
-          '[tailwind] typed-schema-orchestrator not installed; skipping plugin.',
-          err && err.message ? err.message : err
-        );
-        return null;
-      }
-    })(),
-  ].filter(Boolean),
+  plugins: [],
 };
