@@ -38,14 +38,28 @@ app.use(
 app.use(express.json({ limit: "20mb" }));
 app.use(express.urlencoded({ limit: "20mb", extended: true }));
 
-// DB
-connectDB();
+// Ensure DB is connected for each request (cached across serverless invocations)
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+    return next();
+  } catch (err) {
+    return res.status(500).json({
+      success: false,
+      message: "Database connection failed",
+      detail: err?.message || String(err),
+    });
+  }
+});
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // ROUTE
-app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+const staticUploadsDir = process.env.VERCEL
+  ? "/tmp/uploads"
+  : path.join(__dirname, "uploads");
+app.use("/uploads", express.static(staticUploadsDir));
 
 app.use("/api/auth", authRouter);
 app.use("/api/invoices", invoiceRouter); // plural
@@ -56,6 +70,10 @@ app.get("/", (req, res) => {
   res.send("API WORKING");
 });
 
-app.listen(port, () => {
-  console.log(`Server Started on http://localhost:${port}`);
-});
+if (!process.env.VERCEL) {
+  app.listen(port, () => {
+    console.log(`Server Started on http://localhost:${port}`);
+  });
+}
+
+export default app;

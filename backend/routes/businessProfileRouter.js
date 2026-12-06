@@ -13,13 +13,22 @@ businessProfileRouter.use(requireAuth);
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const uploadsDir = path.resolve(__dirname, "..", "uploads");
-fs.mkdirSync(uploadsDir, { recursive: true });
+const uploadsDir = process.env.VERCEL
+    ? "/tmp/uploads"
+    : path.resolve(__dirname, "..", "uploads");
+
+try {
+    fs.mkdirSync(uploadsDir, { recursive: true });
+} catch (err) {
+    console.warn("Could not create uploadsDir:", err?.message || err);
+}
 
 // multer setup
 const storage = multer.diskStorage({
     destination: (req, file, cb) =>{
-        fs.mkdirSync(uploadsDir, { recursive: true });
+        try {
+            fs.mkdirSync(uploadsDir, { recursive: true });
+        } catch {}
         cb(null, uploadsDir);
     },
     filename:(req, file, cb)=>{
