@@ -9,7 +9,10 @@ import { invoicesStyles } from "@/assets/dummyStyles";
 import { useAuth } from "@/context/AuthContext";
 import { setNavState } from "@/lib/navState";
 
-const API_BASE = "http://localhost:4000";
+const API_BASE = (
+  process.env.NEXT_PUBLIC_API_URL ||
+  "https://invoice-backend-theta-beige.vercel.app"
+).replace(/\/+$/, "");
 
 /* ---------- helpers ---------- */
 /* ----------------- frontend-only: normalize image URLs ----------------- */
